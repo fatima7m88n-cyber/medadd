@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مداد - إدارة الاجتماعات</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a6b 0%, #2c5aa0 100%);
+            color: white;
+            margin: 0;
+            min-height: 100vh;
+            transition: all 0.3s;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #121212 0%, #1a1a2e 100%);
+        }
+
+        body.dark-mode .card {
+            background: #2a2a3a;
+            color: #f0f0f0;
+            border-color: #4a6fa5;
+        }
+
+        body.dark-mode .team-member {
+            background: #2a2a3a;
+            color: #f0f0f0;
+        }
+
+        body.dark-mode .ministry-header {
+            background: #2a2a3a;
+        }
+
+        body.dark-mode .app-logo-circle {
+            background: linear-gradient(135deg, #4a6fa5, #2a2a3a);
+            border-color: #8bb9ff;
+        }
+
+        .page {
+            display: none;
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* ===== شعار وزارة التعليم ===== */
+        .ministry-header {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .ministry-logo {
+            width: 60px;
+            height: 60px;
+            background-image: url('https://th.bing.com/th/id/OIP.GQZyEaADz7cYYCzQxeR_gwHaD9?w=335&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            border: 2px solid #2c5aa0;
+            border-radius: 8px;
+        }
+
+        .ministry-text {
+            text-align: center;
+        }
+
+        .ministry-text-ar {
+            color: #2c5aa0;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .ministry-text-en {
+            color: #666;
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        /* ===== شعار التطبيق (الدائرة الزرقاء) ===== */
+        .app-logo-circle {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #2c5aa0, #1e3a6b);
+            border-radius: 50%;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 45px;
+            font-weight: bold;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            border: 3px solid white;
+        }
+
+        .btn {
+            background: #1e3a6b;
+            color: white;
+            border: none;
+            padding: 15px;
+            margin: 8px 0;
+            width: 100%;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #16325c;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-meet {
+            background: #34a853;
+        }
+
+        .btn-meet:hover {
+            background: #2d8e46;
+        }
+
+        .btn-print {
+            background: #17a2b8;
+        }
+
+        .btn-print:hover {
+            background: #138496;
+        }
+
+        .btn-settings {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-settings:hover {
+            background: #e0a800;
+        }
+
+        .card {
+            background: white;
+            color: #333;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-right: 4px solid #2c5aa0;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            color: white;
+            font-size: 32px;
+        }
+
+        .header p {
+            margin: 5px 0 0;
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .floating-buttons {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .float-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #ffc107;
+            color: #333;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+
+        .float-btn.info {
+            background: #28a745;
+            color: white;
+        }
+
+        .float-btn.lang {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .float-btn.theme {
+            background: #6f42c1;
+            color: white;
+        }
+
+        .float-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* ===== نافذة الإعدادات ===== */
+        .settings-menu {
+            position: fixed;
+            bottom: 80px;
+            left: 20px;
+            background: white;
+            color: #333;
+            padding: 20px;
+            border-radius: 15px;
+            display: none;
+            width: 280px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 999;
+            border: 3px solid #ffc107;
+        }
+
+        .settings-menu.show {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
+
+        .settings-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            border-radius: 10px;
+        }
+
+        .settings-item:hover {
+            background: #f0f7ff;
+            color: #2c5aa0;
+            padding-right: 25px;
+        }
+
+        .settings-item i {
+            margin-left: 10px;
+            width: 25px;
+            color: #2c5aa0;
+        }
+
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+
+        /* ===== نافذة المعلومات ===== */
+        .info-window {
+            position: fixed;
+            bottom: 80px;
+            left: 20px;
+            background: white;
+            color: #333;
+            padding: 20px;
+            border-radius: 15px;
+            display: none;
+            width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 999;
+            border: 3px solid #28a745;
+        }
+
+        .info-window.show {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .info-section {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .info-section h4 {
+            color: #2c5aa0;
+            margin: 0 0 10px;
+        }
+
+        .info-section ul {
+            margin: 0;
+            padding-right: 20px;
+        }
+
+        .info-section li {
+            margin: 5px 0;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .team-member {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            border-right: 3px solid #2c5aa0;
+        }
+
+        .meet-link-box {
+            background: #e3f2fd;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 15px 0;
+            direction: ltr;
+            text-align: left;
+            word-break: break-all;
+        }
+
+        .meet-link-box a {
+            color: #1e3a6b;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #2c5aa0;
+        }
+
+        .rating-stars {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .star {
+            font-size: 30px;
+            cursor: pointer;
+            color: #ffc107;
+        }
+
+        .star.far {
+            color: #ddd;
+        }
+
+        body.dark-mode .star.far {
+            color: #666;
+        }
+
+        .back-btn {
+            background: #6c757d;
+        }
+
+        .back-btn:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== الصفحة 1: البداية ==================== -->
+<div id="page1" class="page active">
+    <!-- شعار وزارة التعليم -->
+    <div class="ministry-header">
+        <div class="ministry-logo"></div>
+        <div class="ministry-text">
+            <div class="ministry-text-ar" id="ministryAr">وزارة التعليم</div>
+            <div class="ministry-text-en" id="ministryEn">Ministry of Education</div>
+        </div>
+    </div>
+
+    <!-- شعار التطبيق (الدائرة الزرقاء) -->
+    <div class="app-logo-circle">م</div>
+
+    <div class="header">
+        <h1 id="appTitle">مداد</h1>
+        <p id="schoolName">الثانوية السادسة والأربعون بنات</p>
+    </div>
+
+    <!-- معد التطبيق -->
+    <div class="card">
+        <div><i class="fas fa-user"></i> <span id="developerLabel">معدة التطبيق</span></div>
+        <h3>فاطمة عبدالرحمن الحلاق</h3>
+    </div>
+
+    <!-- أعضاء الفريق -->
+    <div class="card">
+        <div><i class="fas fa-users"></i> <span id="teamLabel">أعضاء الفريق</span></div>
+        <div class="team-grid">
+            <div class="team-member">تقى مازن</div>
+            <div class="team-member">رانيا عبدالحي</div>
+            <div class="team-member">سناء اعجاز</div>
+            <div class="team-member">بشرى وائل</div>
+            <div class="team-member">فاطمة عيضة</div>
+        </div>
+    </div>
+
+    <!-- إشراف المعلمة -->
+    <div class="card">
+        <div><i class="fas fa-chalkboard-teacher"></i> <span id="supervisorLabel">إشراف المعلمة</span></div>
+        <h3>حنان بخيت الحربي</h3>
+    </div>
+
+    <!-- رقم التواصل -->
+    <div class="card">
+        <div><i class="fas fa-phone"></i> <span id="contactLabel">رقم التواصل</span></div>
+        <h3>0597893997</h3>
+    </div>
+
+    <button class="btn" onclick="goToPage(2)" id="enterBtn"><i class="fas fa-arrow-left"></i> <span>الدخول للتطبيق</span></button>
+</div>
+
+<!-- ==================== الصفحة 2: تسجيل الدخول ==================== -->
+<div id="page2" class="page">
+    <!-- شعار وزارة التعليم -->
+    <div class="ministry-header">
+        <div class="ministry-logo"></div>
+        <div class="ministry-text">
+            <div class="ministry-text-ar">وزارة التعليم</div>
+            <div class="ministry-text-en">Ministry of Education</div>
+        </div>
+    </div>
+
+    <!-- شعار التطبيق -->
+    <div class="app-logo-circle">م</div>
+
+    <h2 id="loginTitle"><i class="fas fa-user-circle"></i> <span>مرحباً بك</span></h2>
+    
+    <input type="text" id="userName" placeholder="الاسم" class="btn">
+    <input type="tel" id="userPhone" placeholder="رقم الهاتف" class="btn">
+    
+    <button class="btn btn-success" onclick="login()" id="loginBtn">دخول</button>
+    <button class="btn back-btn" onclick="goToPage(1)" id="backBtn1">رجوع</button>
+</div>
+
+<!-- ==================== الصفحة 3: القائمة الرئيسية ==================== -->
+<div id="page3" class="page">
+    <!-- شعار وزارة التعليم -->
+    <div class="ministry-header">
+        <div class="ministry-logo"></div>
+        <div class="ministry-text">
+            <div class="ministry-text-ar">وزارة التعليم</div>
+            <div class="ministry-text-en">Ministry of Education</div>
+        </div>
+    </div>
+
+    <!-- شعار التطبيق -->
+    <div class="app-logo-circle">م</div>
+
+    <h2 id="welcomeMsg"><span>مرحباً</span> <span id="userNameDisplay"></span></h2>
+    
+    <button class="btn" onclick="goToPage(4)" id="scheduleBtn"><i class="fas fa-calendar-plus"></i> <span>تحديد موعد اجتماع</span></button>
+    <button class="btn" onclick="goToPage(5)" id="createBtn"><i class="fas fa-calendar-check"></i> <span>إنشاء موعد اجتماع</span></button>
+    <button class="btn" onclick="goToPage(6)" id="summaryBtn"><i class="fas fa-file-alt"></i> <span>تلخيص اجتماع</span></button>
+    <button class="btn" onclick="goToPage(7)" id="reportsBtn"><i class="fas fa-chart-bar"></i> <span>عرض التقارير</span></button>
+    <button class="btn" onclick="goToPage(8)" id="ratingBtn"><i class="fas fa-star"></i> <span>تقييم التطبيق</span></button>
+    
+    <button class="btn back-btn" onclick="logout()" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> <span>تسجيل خروج</span></button>
+</div>
+
+<!-- ==================== الصفحة 4: تحديد موعد ==================== -->
+<div id="page4" class="page">
+    <!-- شعار وزارة التعليم -->
+    <div class="ministry-header">
+        <div class="ministry-logo"></div>
+        <div class="ministry-text">
+            <div class="ministry-text-ar">وزارة التعليم</div>
+            <div class="ministry-text-en">Ministry of Education</div>
+        </div>
+    </div>
+
+    <h2 id="scheduleTitle">تحديد موعد اجتماع</h2>
+    
+    <input id="meetingTitle" placeholder="عنوان الاجتماع">
+    <input type="date" id="meetingDate">
+    <input type="time" id="meetingTime">
+    <input id="meetingPlace" placeholder="المكان">
+    
+    <div id="meetLinkBox" class="meet-link-box" style="display:none;"></div>
+    
+    <button class="btn btn-meet" onclick="createMeetLink()" id="generateMeetBtn"><i class="fab fa-google"></i> <span>إنشاء رابط Google Meet</span></button>
+    <button class="btn btn-success" onclick="saveMeeting()" id="saveMeetingBtn"><i class="fas fa-save"></i> <span>حفظ الاجتماع</span></button>
+    <button class="btn back-btn" onclick="goToPage(3)">رجوع</button>
+</div>
+
+<!-- ==================== الصفحة 5: إنشاء موعد ==================== -->
+<div id="page5" class="page">
+    <!-- شعار وزارة التعليم -->
+    <div class="ministry-header">
+        <div class="ministry-logo"></div>
+        <div class="ministry-text">
+            <div class="ministry-text-ar">وزارة التعليم</div>
+            <div class="ministry-text-en">Ministry of Education</div>
+        </div>
+    </div>
+
+    <h2 id="createTitle">إنشاء موعد اجتماع</h2>
+    
+    <input id="createTitleInput" placeholder="عنوان الاجتماع">
+    <input type="date" id="createDate">
+    <input type="time" id="createTime">
+    <input id="createPlaceInput" placeholder="المكان">
+    
+    <div id="createMeetLinkBox" class="meet-link-box" style="display:none;"></div>
+    
+    <button class="btn btn-meet" onclick="createCreateMeetLink()" id="generateCreateMeetBtn"><i class="fab fa-google"></i> <span>إنشاء رابط Google Meet</span></button>
+    <button class="btn btn-success" onclick="saveCreateMeeting()" id="saveCreateBtn"><i class="fas fa-save"></i> <span>إنشاء الاجتماع</span></button>
+    <button class="btn back-btn" onclick="goToPage(3)">رجوع</button>
+</div>
+
+<!-- ==================== الصفحة 6: قائمة الاجتماعات ==================== -->
+<div id="page6" class="page">
+    <!-- شعار وزارة التعليم -->
+    <div class="ministry-header">
+        <div class="ministry-logo"></div>
+        <div class="ministry-text">
+            <div class="ministry-text-ar">وزارة التعليم</div>
+            <div class="ministry-text-en">Ministry of Education</div>
+        </div>
+    </div>
+
+    <h2 id="meetingsTitle">الاجتماعات</h2>
+    <div id="meetingsList"></div>
+    <button class="btn back-btn" onclick="goToPage(3)">رجوع</button>
+</div>
+
+<!-- ==================== الصفحة 7: التقارير ==================== -->
+<div id="page7" class="page">
+    <!-- شعار وزارة التعليم -->
+    <div class="ministry-header">
+        <div class="ministry-logo"></div>
+        <div class="ministry-text">
+            <div class="ministry-text-ar">وزارة التعليم</div>
+            <div class="ministry-text-en">Ministry of Education</div>
+        </div>
+    </div>
+
+    <h2 id="reportsTitle">التقارير</h2>
+    <div id="reportsList"></div>
+    <button class="btn back-btn" onclick="goToPage(3)">رجوع</button>
+</div>
+
+<!-- ==================== الصفحة 8: تقييم التطبيق ==================== -->
+<div id="page8" class="page">
+    <!-- شعار وزارة التعليم -->
+    <div class="ministry-header">
+        <div class="ministry-logo"></div>
+        <div class="ministry-text">
+            <div class="ministry-text-ar">وزارة التعليم</div>
+            <div class="ministry-text-en">Ministry of Education</div>
+        </div>
+    </div>
+
+    <h2 id="ratingTitle">تقييم التطبيق</h2>
+    
+    <div class="card">
+        <h3 id="schoolName2">الثانوية السادسة والأربعون بنات</h3>
+        
+        <div class="rating-stars" id="starRating">
+            <i class="far fa-star star" data-rating="1"></i>
+            <i class="far fa-star star" data-rating="2"></i>
+            <i class="far fa-star star" data-rating="3"></i>
+            <i class="far fa-star star" data-rating="4"></i>
+            <i class="far fa-star star" data-rating="5"></i>
+        </div>
+        
+        <textarea id="feedbackText" rows="3" placeholder="اكتب ملاحظاتك..."></textarea>
+        
+        <button class="btn btn-success" onclick="submitRating()" id="submitRating">إرسال التقييم</button>
+    </div>
+    
+    <button class="btn back-btn" onclick="goToPage(3)">رجوع</button>
+</div>
+
+<!-- ==================== الأزرار العائمة (4 أزرار) ==================== -->
+<div class="floating-buttons">
+    <button class="float-btn" onclick="toggleSettings()" id="settingsBtn"><i class="fas fa-cog"></i></button>
+    <button class="float-btn theme" onclick="toggleTheme()" id="themeBtn"><i class="fas fa-moon"></i></button>
+    <button class="float-btn lang" onclick="toggleLang()" id="langBtn"><i class="fas fa-language"></i></button>
+    <button class="float-btn info" onclick="toggleInfo()"><i class="fas fa-info-circle"></i></button>
+</div>
+
+<!-- ==================== نافذة الإعدادات ==================== -->
+<div class="settings-menu" id="settingsMenu">
+    <div class="settings-item" onclick="editName()"><i class="fas fa-user-edit"></i> <span id="editNameText">تعديل الاسم</span></div>
+    <div class="settings-item" onclick="editPhone()"><i class="fas fa-phone-alt"></i> <span id="editPhoneText">تعديل رقم الهاتف</span></div>
+    <div class="settings-item" onclick="clearData()"><i class="fas fa-trash-alt"></i> <span id="clearDataText">مسح البيانات</span></div>
+</div>
+
+<!-- ==================== نافذة المعلومات ==================== -->
+<div class="info-window" id="infoWindow">
+    <h3 id="infoTitle">نبذة عن تطبيق مداد</h3>
+    
+    <div class="info-section">
+        <h4 id="aboutTitle">📌 نبذة عن التطبيق</h4>
+        <p id="aboutText">تطبيق متكامل لإدارة الاجتماعات المدرسية، يتيح جدولة الاجتماعات وإنشاء روابط Google Meet وتلخيصها وطباعة التقارير.</p>
+    </div>
+    
+    <div class="info-section">
+        <h4 id="usageTitle">🎯 الاستخدامات</h4>
+        <ul id="usageList">
+            <li>جدولة الاجتماعات</li>
+            <li>إنشاء روابط Meet</li>
+            <li>تلخيص الاجتماعات</li>
+            <li>طباعة التقارير</li>
+        </ul>
+    </div>
+    
+    <div class="info-section">
+        <h4 id="featuresTitle">✨ المميزات</h4>
+        <ul id="featuresList">
+            <li>روابط Meet مباشرة</li>
+            <li>تقييم التطبيق</li>
+            <li>وضع ليلي</li>
+            <li>ترجمة كاملة</li>
+        </ul>
+    </div>
+    
+    <button class="btn" onclick="closeInfo()" id="closeInfoBtn">إغلاق</button>
+</div>
+
+<script>
+    // ==================== البيانات ====================
+    let meetings = JSON.parse(localStorage.getItem("meetings")) || [];
+    let reports = JSON.parse(localStorage.getItem("reports")) || [];
+    let ratings = JSON.parse(localStorage.getItem("ratings")) || [];
+    let currentUser = JSON.parse(localStorage.getItem("currentUser")) || null;
+    let currentLang = localStorage.getItem("lang") || "ar";
+    let darkMode = localStorage.getItem("darkMode") === "true";
+
+    // ==================== الترجمات ====================
+    const translations = {
+        ar: {
+            appTitle: "مداد",
+            schoolName: "الثانوية السادسة والأربعون بنات",
+            developerLabel: "معدة التطبيق",
+            teamLabel: "أعضاء الفريق",
+            supervisorLabel: "إشراف المعلمة",
+            contactLabel: "رقم التواصل",
+            enterBtn: "الدخول للتطبيق",
+            loginTitle: "مرحباً بك",
+            namePlaceholder: "الاسم",
+            phonePlaceholder: "رقم الهاتف",
+            loginBtn: "دخول",
+            back: "رجوع",
+            welcomeMsg: "مرحباً",
+            scheduleBtn: "تحديد موعد اجتماع",
+            createBtn: "إنشاء موعد اجتماع",
+            summaryBtn: "تلخيص اجتماع",
+            reportsBtn: "عرض التقارير",
+            ratingBtn: "تقييم التطبيق",
+            logoutBtn: "تسجيل خروج",
+            scheduleTitle: "تحديد موعد اجتماع",
+            createTitle: "إنشاء موعد اجتماع",
+            meetingTitleLabel: "عنوان الاجتماع",
+            dateLabel: "التاريخ",
+            timeLabel: "الوقت",
+            placeLabel: "المكان",
+            createMeetBtn: "إنشاء رابط Google Meet",
+            saveBtn: "حفظ الاجتماع",
+            createBtn2: "إنشاء الاجتماع",
+            meetingsTitle: "الاجتماعات",
+            reportsTitle: "التقارير",
+            ratingTitle: "تقييم التطبيق",
+            submitRating: "إرسال التقييم",
+            feedbackPlaceholder: "اكتب ملاحظاتك...",
+            printBtn: "طباعة",
+            summaryBtn2: "تلخيص",
+            noMeetings: "لا توجد اجتماعات",
+            noReports: "لا توجد تقارير",
+            meetingSaved: "تم حفظ الاجتماع",
+            reportCreated: "تم إنشاء التقرير",
+            linkCreated: "تم إنشاء الرابط",
+            thanksRating: "شكراً لتقييمك!",
+            selectRating: "الرجاء اختيار تقييم",
+            infoTitle: "نبذة عن تطبيق مداد",
+            aboutTitle: "📌 نبذة عن التطبيق",
+            aboutText: "تطبيق متكامل لإدارة الاجتماعات المدرسية، يتيح جدولة الاجتماعات وإنشاء روابط Google Meet وتلخيصها وطباعة التقارير.",
+            usageTitle: "🎯 الاستخدامات",
+            featuresTitle: "✨ المميزات",
+            close: "إغلاق",
+            editNameText: "تعديل الاسم",
+            editPhoneText: "تعديل رقم الهاتف",
+            clearDataText: "مسح البيانات",
+            nameUpdated: "تم التحديث",
+            noUser: "لا يوجد مستخدم",
+            confirmClear: "هل أنت متأكد؟",
+            dataCleared: "تم المسح"
+        },
+        en: {
+            appTitle: "Madad",
+            schoolName: "46th High School for Girls",
+            developerLabel: "Developer",
+            teamLabel: "Team Members",
+            supervisorLabel: "Supervisor",
+            contactLabel: "Contact",
+            enterBtn: "Enter App",
+            loginTitle: "Welcome",
+            namePlaceholder: "Name",
+            phonePlaceholder: "Phone Number",
+            loginBtn: "Login",
+            back: "Back",
+            welcomeMsg: "Welcome",
+            scheduleBtn: "Schedule Meeting",
+            createBtn: "Create Meeting",
+            summaryBtn: "Summarize",
+            reportsBtn: "View Reports",
+            ratingBtn: "Rate App",
+            logoutBtn: "Logout",
+            scheduleTitle: "Schedule Meeting",
+            createTitle: "Create Meeting",
+            meetingTitleLabel: "Meeting Title",
+            dateLabel: "Date",
+            timeLabel: "Time",
+            placeLabel: "Location",
+            createMeetBtn: "Create Google Meet Link",
+            saveBtn: "Save Meeting",
+            createBtn2: "Create Meeting",
+            meetingsTitle: "Meetings",
+            reportsTitle: "Reports",
+            ratingTitle: "Rate App",
+            submitRating: "Submit Rating",
+            feedbackPlaceholder: "Write your feedback...",
+            printBtn: "Print",
+            summaryBtn2: "Summarize",
+            noMeetings: "No meetings",
+            noReports: "No reports",
+            meetingSaved: "Meeting saved",
+            reportCreated: "Report created",
+            linkCreated: "Link created",
+            thanksRating: "Thank you for rating!",
+            selectRating: "Please select a rating",
+            infoTitle: "About Madad App",
+            aboutTitle: "📌 About",
+            aboutText: "Integrated school meeting management app for scheduling meetings, creating Google Meet links, summarizing, and printing reports.",
+            usageTitle: "🎯 Uses",
+            featuresTitle: "✨ Features",
+            close: "Close",
+            editNameText: "Edit Name",
+            editPhoneText: "Edit Phone",
+            clearDataText: "Clear Data",
+            nameUpdated: "Updated",
+            noUser: "No user",
+            confirmClear: "Are you sure?",
+            dataCleared: "Cleared"
+        }
+    };
+
+    // ==================== تطبيق اللغة ====================
+    function applyLanguage() {
+        const t = translations[currentLang];
+        document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+        
+        document.getElementById("appTitle").innerText = t.appTitle;
+        document.getElementById("schoolName").innerText = t.schoolName;
+        document.getElementById("developerLabel").innerText = t.developerLabel;
+        document.getElementById("teamLabel").innerText = t.teamLabel;
+        document.getElementById("supervisorLabel").innerText = t.supervisorLabel;
+        document.getElementById("contactLabel").innerHTML = '<i class="fas fa-phone"></i> ' + t.contactLabel;
+        document.querySelector("#enterBtn span").innerText = t.enterBtn;
+        
+        if (document.getElementById("loginTitle")) {
+            document.querySelector("#loginTitle span").innerText = t.loginTitle;
+        }
+        
+        document.getElementById("userName").placeholder = t.namePlaceholder;
+        document.getElementById("userPhone").placeholder = t.phonePlaceholder;
+        document.getElementById("loginBtn").innerText = t.loginBtn;
+        document.getElementById("backBtn1").innerText = t.back;
+        
+        if (document.getElementById("welcomeMsg")) {
+            document.querySelector("#welcomeMsg span:first-child").innerText = t.welcomeMsg;
+        }
+        
+        document.querySelector("#scheduleBtn span").innerText = t.scheduleBtn;
+        document.querySelector("#createBtn span").innerText = t.createBtn;
+        document.querySelector("#summaryBtn span").innerText = t.summaryBtn;
+        document.querySelector("#reportsBtn span").innerText = t.reportsBtn;
+        document.querySelector("#ratingBtn span").innerText = t.ratingBtn;
+        document.querySelector("#logoutBtn span").innerText = t.logoutBtn;
+        
+        document.getElementById("scheduleTitle").innerText = t.scheduleTitle;
+        document.getElementById("createTitle").innerText = t.createTitle;
+        
+        document.getElementById("meetingTitle").placeholder = t.meetingTitleLabel;
+        document.getElementById("meetingPlace").placeholder = t.placeLabel;
+        document.getElementById("createTitleInput").placeholder = t.meetingTitleLabel;
+        document.getElementById("createPlaceInput").placeholder = t.placeLabel;
+        
+        document.querySelector("#generateMeetBtn span").innerText = t.createMeetBtn;
+        document.querySelector("#saveMeetingBtn span").innerText = t.saveBtn;
+        document.querySelector("#generateCreateMeetBtn span").innerText = t.createMeetBtn;
+        document.querySelector("#saveCreateBtn span").innerText = t.createBtn2;
+        
+        document.getElementById("meetingsTitle").innerText = t.meetingsTitle;
+        document.getElementById("reportsTitle").innerText = t.reportsTitle;
+        document.getElementById("ratingTitle").innerText = t.ratingTitle;
+        document.getElementById("schoolName2").innerText = t.schoolName;
+        document.getElementById("feedbackText").placeholder = t.feedbackPlaceholder;
+        document.getElementById("submitRating").innerText = t.submitRating;
+        
+        document.getElementById("infoTitle").innerText = t.infoTitle;
+        document.getElementById("aboutTitle").innerText = t.aboutTitle;
+        document.getElementById("aboutText").innerText = t.aboutText;
+        document.getElementById("usageTitle").innerText = t.usageTitle;
+        document.getElementById("featuresTitle").innerText = t.featuresTitle;
+        document.getElementById("closeInfoBtn").innerText = t.close;
+        
+        document.getElementById("editNameText").innerText = t.editNameText;
+        document.getElementById("editPhoneText").innerText = t.editPhoneText;
+        document.getElementById("clearDataText").innerText = t.clearDataText;
+        
+        document.querySelectorAll(".back-btn").forEach(btn => {
+            if (!btn.id || !btn.id.includes("logout")) {
+                btn.innerText = t.back;
+            }
+        });
+    }
+
+    // ==================== التنقل ====================
+    function goToPage(page) {
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        document.getElementById("page" + page).classList.add("active");
+        
+        if (page === 3 && currentUser) {
+            document.getElementById("userNameDisplay").innerText = currentUser.name;
+        }
+        
+        if (page === 4 || page === 5) {
+            let today = new Date().toISOString().split('T')[0];
+            if (page === 4) document.getElementById("meetingDate").value = today;
+            else document.getElementById("createDate").value = today;
+        }
+        
+        if (page === 6) showMeetings();
+        if (page === 7) showReports();
+    }
+
+    // ==================== تسجيل الدخول ====================
+    function login() {
+        let name = document.getElementById("userName").value;
+        let phone = document.getElementById("userPhone").value;
+        
+        if (!name) {
+            alert(translations[currentLang].namePlaceholder + " مطلوب");
+            return;
+        }
+        
+        currentUser = { name, phone };
+        localStorage.setItem("currentUser", JSON.stringify(currentUser));
+        goToPage(3);
+    }
+
+    function logout() {
+        currentUser = null;
+        localStorage.removeItem("currentUser");
+        goToPage(1);
+    }
+
+    // ==================== روابط Meet ====================
+    function createMeetLink() {
+        let link = "https://meet.google.com/new";
+        document.getElementById("meetLinkBox").innerHTML = `<a href="${link}" target="_blank">${link}</a>`;
+        document.getElementById("meetLinkBox").style.display = "block";
+        window.open(link, "_blank");
+    }
+
+    function createCreateMeetLink() {
+        let link = "https://meet.google.com/new";
+        document.getElementById("createMeetLinkBox").innerHTML = `<a href="${link}" target="_blank">${link}</a>`;
+        document.getElementById("createMeetLinkBox").style.display = "block";
+        window.open(link, "_blank");
+    }
+
+    // ==================== حفظ الاجتماعات ====================
+    function saveMeeting() {
+        let meeting = {
+            id: Date.now(),
+            title: document.getElementById("meetingTitle").value,
+            date: document.getElementById("meetingDate").value,
+            time: document.getElementById("meetingTime").value,
+            place: document.getElementById("meetingPlace").value,
+            link: "https://meet.google.com/new"
+        };
+        
+        meetings.push(meeting);
+        localStorage.setItem("meetings", JSON.stringify(meetings));
+        alert(translations[currentLang].meetingSaved);
+        
+        document.getElementById("meetingTitle").value = "";
+        document.getElementById("meetingTime").value = "";
+        document.getElementById("meetingPlace").value = "";
+        document.getElementById("meetLinkBox").style.display = "none";
+        
+        goToPage(3);
+    }
+
+    function saveCreateMeeting() {
+        let meeting = {
+            id: Date.now(),
+            title: document.getElementById("createTitleInput").value,
+            date: document.getElementById("createDate").value,
+            time: document.getElementById("createTime").value,
+            place: document.getElementById("createPlaceInput").value,
+            link: "https://meet.google.com/new"
+        };
+        
+        meetings.push(meeting);
+        localStorage.setItem("meetings", JSON.stringify(meetings));
+        alert(translations[currentLang].meetingSaved);
+        
+        document.getElementById("createTitleInput").value = "";
+        document.getElementById("createTime").value = "";
+        document.getElementById("createPlaceInput").value = "";
+        document.getElementById("createMeetLinkBox").style.display = "none";
+        
+        goToPage(3);
+    }
+
+    // ==================== التلخيص الذكي ====================
+    function smartSummary(text) {
+        let keywords = currentLang === "ar" ? 
+            ["تم", "اتفق", "قرر", "ناقش", "أوصى", "أكد", "اعتمد"] :
+            ["agreed", "decided", "discussed", "confirmed", "approved", "recommended"];
+        
+        let sentences = text.split(/[.!?؟\n]/);
+        let important = sentences.filter(s => 
+            keywords.some(k => s.includes(k))
+        );
+        
+        if (important.length === 0) {
+            important = sentences.slice(0, 3);
+        }
+        
+        return important.join("\n• ");
+    }
+
+    // ==================== عرض الاجتماعات ====================
+    function showMeetings() {
+        let list = document.getElementById("meetingsList");
+        let t = translations[currentLang];
+        
+        if (meetings.length === 0) {
+            list.innerHTML = `<div class="card">${t.noMeetings}</div>`;
+            return;
+        }
+        
+        list.innerHTML = "";
+        meetings.forEach((m, i) => {
+            list.innerHTML += `
+                <div class="card">
+                    <h4>${m.title}</h4>
+                    <p>${m.date} | ${m.time}</p>
+                    <p>${m.place}</p>
+                    <button class="btn" onclick="makeSummary(${i})">${t.summaryBtn2}</button>
+                </div>
+            `;
+        });
+    }
+
+    // ==================== إنشاء تقرير ====================
+    function makeSummary(index) {
+        let text = prompt(translations[currentLang].summaryBtn2);
+        if (!text) return;
+        
+        let summary = smartSummary(text);
+        let report = {
+            id: Date.now(),
+            title: meetings[index].title,
+            date: meetings[index].date,
+            time: meetings[index].time,
+            place: meetings[index].place,
+            summary: summary,
+            link: meetings[index].link
+        };
+        
+        reports.push(report);
+        localStorage.setItem("reports", JSON.stringify(reports));
+        alert(translations[currentLang].reportCreated);
+    }
+
+    // ==================== عرض التقارير ====================
+    function showReports() {
+        let list = document.getElementById("reportsList");
+        let t = translations[currentLang];
+        
+        if (reports.length === 0) {
+            list.innerHTML = `<div class="card">${t.noReports}</div>`;
+            return;
+        }
+        
+        list.innerHTML = "";
+        reports.forEach(r => {
+            list.innerHTML += `
+                <div class="card">
+                    <h4>${r.title}</h4>
+                    <p style="white-space: pre-line;">${r.summary}</p>
+                    <p>${r.date} | ${r.time}</p>
+                    <button class="btn btn-print" onclick="printReport('${r.title.replace(/'/g, "\\'")}', '${r.summary.replace(/'/g, "\\'")}')">
+                        <i class="fas fa-print"></i> ${t.printBtn}
+                    </button>
+                </div>
+            `;
+        });
+    }
+
+    // ==================== طباعة التقرير ====================
+    function printReport(title, summary) {
+        let w = window.open('', '_blank');
+        let dir = currentLang === "ar" ? "rtl" : "ltr";
+        
+        w.document.write(`
+            <html dir="${dir}">
+            <head>
+                <title>${title}</title>
+                <style>
+                    body {
+                        font-family: 'Segoe UI', Arial, sans-serif;
+                        padding: 2cm;
+                        line-height: 1.6;
+                        direction: ${dir};
+                    }
+                    h1 { color: #2c5aa0; text-align: center; }
+                    .summary { 
+                        margin-top: 30px;
+                        padding: 20px;
+                        border: 2px solid #2c5aa0;
+                        border-radius: 10px;
+                    }
+                </style>
+            </head>
+            <body>
+                <h1>${translations[currentLang].appTitle}</h1>
+                <h2>${title}</h2>
+                <div class="summary">
+                    <p style="white-space: pre-line;">${summary}</p>
+                </div>
+                <script>window.print()<\/script>
+            </body>
+            </html>
+        `);
+    }
+
+    // ==================== تقييم التطبيق ====================
+    let currentRating = 0;
+    
+    document.querySelectorAll('.star').forEach(star => {
+        star.addEventListener('click', function() {
+            currentRating = this.dataset.rating;
+            document.querySelectorAll('.star').forEach((s, index) => {
+                if (index < currentRating) {
+                    s.classList.remove('far');
+                    s.classList.add('fas');
+                } else {
+                    s.classList.remove('fas');
+                    s.classList.add('far');
+                }
+            });
+        });
+    });
+
+    function submitRating() {
+        let feedback = document.getElementById("feedbackText").value;
+        let t = translations[currentLang];
+        
+        if (currentRating === 0) {
+            alert(t.selectRating);
+            return;
+        }
+        
+        ratings.push({
+            user: currentUser ? currentUser.name : "guest",
+            rating: currentRating,
+            feedback: feedback,
+            date: new Date().toISOString()
+        });
+        
+        localStorage.setItem("ratings", JSON.stringify(ratings));
+        alert(t.thanksRating);
+        
+        document.querySelectorAll('.star').forEach(s => {
+            s.classList.remove('fas');
+            s.classList.add('far');
+        });
+        document.getElementById("feedbackText").value = "";
+        currentRating = 0;
+    }
+
+    // ==================== نافذة الإعدادات ====================
+    function toggleSettings() {
+        document.getElementById("settingsMenu").classList.toggle("show");
+        document.getElementById("infoWindow").classList.remove("show");
+    }
+
+    function editName() {
+        let t = translations[currentLang];
+        if (!currentUser) { alert(t.noUser); return; }
+        let newName = prompt(t.editNameText, currentUser.name);
+        if (newName) {
+            currentUser.name = newName;
+            localStorage.setItem("currentUser", JSON.stringify(currentUser));
+            alert(t.nameUpdated);
+        }
+        document.getElementById("settingsMenu").classList.remove("show");
+    }
+
+    function editPhone() {
+        let t = translations[currentLang];
+        if (!currentUser) { alert(t.noUser); return; }
+        let newPhone = prompt(t.editPhoneText, currentUser.phone);
+        if (newPhone) {
+            currentUser.phone = newPhone;
+            localStorage.setItem("currentUser", JSON.stringify(currentUser));
+            alert(t.nameUpdated);
+        }
+        document.getElementById("settingsMenu").classList.remove("show");
+    }
+
+    function clearData() {
+        let t = translations[currentLang];
+        if (!currentUser) { alert(t.noUser); return; }
+        if (confirm(t.confirmClear)) {
+            meetings = [];
+            reports = [];
+            localStorage.setItem("meetings", JSON.stringify(meetings));
+            localStorage.setItem("reports", JSON.stringify(reports));
+            alert(t.dataCleared);
+        }
+        document.getElementById("settingsMenu").classList.remove("show");
+    }
+
+    // ==================== نافذة المعلومات ====================
+    function toggleInfo() {
+        document.getElementById("infoWindow").classList.toggle("show");
+        document.getElementById("settingsMenu").classList.remove("show");
+    }
+
+    function closeInfo() {
+        document.getElementById("infoWindow").classList.remove("show");
+    }
+
+    // ==================== تغيير اللغة ====================
+    function toggleLang() {
+        currentLang = currentLang === "ar" ? "en" : "ar";
+        localStorage.setItem("lang", currentLang);
+        applyLanguage();
+        document.getElementById("settingsMenu").classList.remove("show");
+        document.getElementById("infoWindow").classList.remove("show");
+    }
+
+    // ==================== الوضع الليلي ====================
+    function toggleTheme() {
+        darkMode = !darkMode;
+        document.body.classList.toggle("dark-mode");
+        localStorage.setItem("darkMode", darkMode);
+        
+        let btn = document.getElementById("themeBtn");
+        btn.innerHTML = darkMode ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+        document.getElementById("settingsMenu").classList.remove("show");
+        document.getElementById("infoWindow").classList.remove("show");
+    }
+
+    // ==================== إغلاق القوائم عند النقر خارجها ====================
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.float-btn') && !e.target.closest('.settings-menu') && !e.target.closest('.info-window')) {
+            document.getElementById("settingsMenu").classList.remove("show");
+            document.getElementById("infoWindow").classList.remove("show");
+        }
+    });
+
+    // ==================== تطبيق الوضع الليلي عند التحميل ====================
+    if (darkMode) {
+        document.body.classList.add("dark-mode");
+        document.getElementById("themeBtn").innerHTML = '<i class="fas fa-sun"></i>';
+    }
+
+    // ==================== التحقق من المستخدم ====================
+    if (currentUser) {
+        goToPage(3);
+    }
+
+    // ==================== تطبيق اللغة ====================
+    applyLanguage();
+
+    // ==================== إضافة اجتماع تجريبي ====================
+    if (meetings.length === 0) {
+        let today = new Date().toISOString().split('T')[0];
+        meetings.push({
+            id: 1,
+            title: "اجتماع تخطيط",
+            date: today,
+            time: "10:00",
+            place: "قاعة الاجتماعات",
+            link: "https://meet.google.com/abc-defg-hij"
+        });
+        localStorage.setItem("meetings", JSON.stringify(meetings));
+    }
+</script>
+
+</body>
+</html>
